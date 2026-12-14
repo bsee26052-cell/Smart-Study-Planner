@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Study Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+
+    <!-- Login page (shown when nobody is signed in) -->
+    <div id="login-screen">
+      <div class="welcome">
+        <div class="welcome-left">
+          <div class="brand">📚 Smart Study Planner</div>
+          <h1>Study smarter, not harder.</h1>
+          <p>See exactly where you stand in every subject and get a plan for the week ahead.</p>
+          <ul class="feature-list">
+            <li><span class="icon">📊</span> Track your progress in every subject</li>
+            <li><span class="icon">🚦</span> Know right away if you are falling behind</li>
+            <li><span class="icon">🗓️</span> Get a study plan built around your deadlines</li>
+          </ul>
+          <svg viewBox="0 0 200 160" class="illustration" aria-hidden="true">
+            <circle cx="40" cy="40" r="10" fill="#ffd98a"/>
+            <rect x="30" y="100" width="140" height="22" rx="6" fill="#ffffff" opacity="0.95"/>
+            <rect x="42" y="78" width="120" height="22" rx="6" fill="#f2a98b"/>
+            <rect x="54" y="56" width="100" height="22" rx="6" fill="#5cc79a"/>
+            <circle cx="150" cy="38" r="22" fill="#ffffff" stroke="#7c5cd6" stroke-width="4"/>
+            <path d="M140 38l8 8 14-16" fill="none" stroke="#5cc79a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="welcome-right">
+          <div class="signin-card">
+            <h2>Welcome back 👋</h2>
+            <p>Sign in to pick up where you left off.</p>
+            <button id="google-login">Continue with Google</button>
+            <p id="login-error" class="small-note"></p>
+            <p class="small-note">We only use your Google account to sign you in and keep your data safe.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role picker (shown the first time someone signs in) -->
+    <div id="role-screen" style="display: none;">
+      <div class="role-card">
+        <h1>Welcome! Who are you?</h1>
+        <p>Pick the option that fits you. You can change it later.</p>
+        <div class="role-options">
+          <button id="role-student" class="role-btn">
+            <span class="role-emoji">🎒</span>
+            <strong>I am a student</strong>
+            <span>Track my progress and plan my week</span>
+          </button>
+          <button id="role-teacher" class="role-btn">
+            <span class="role-emoji">🍎</span>
+            <strong>I am a teacher or advisor</strong>
+            <span>See how my students are doing and help them</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher dashboard -->
+    <div id="teacher-screen" style="display: none;">
+      <div class="topbar">
+        <span id="teacher-greeting"></span>
+        <span>
+          <button id="teacher-switch" class="ghost">Change role</button>
+          <button id="teacher-logout" class="ghost">Log out</button>
+        </span>
+      </div>
+      <section class="hero">
+        <div>
+          <h1>Teacher dashboard</h1>
+          <p>See where each student stands and help them with their weakest subjects.</p>
+        </div>
+      </section>
+      <div id="teacher-content"></div>
+      <div id="hub-teacher"></div>
+    </div>
+
+    <!-- The student app (shown only after signing in as a student) -->
+    <div id="app-screen" style="display: none;">
+      <div class="topbar">
+        <span id="user-greeting"></span>
+        <span>
+          <button id="student-switch" class="ghost">Change role</button>
+          <button id="logout" class="ghost">Log out</button>
+        </span>
+      </div>
+
+      <section class="hero">
+        <div>
+          <h1 id="hero-title"></h1>
+          <p id="hero-sub"></p>
+          <p id="hero-quote"></p>
+          <div class="row">
+            <button id="load-sample" class="ghost">Load sample data</button>
+            <button id="clear-all" class="ghost">Clear all data</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 200 160" aria-hidden="true">
+          <circle cx="40" cy="40" r="10" fill="#ffd98a"/>
+          <rect x="30" y="100" width="140" height="22" rx="6" fill="#7c5cd6"/>
+          <rect x="42" y="78" width="120" height="22" rx="6" fill="#f2a98b"/>
+          <rect x="54" y="56" width="100" height="22" rx="6" fill="#5cc79a"/>
+          <circle cx="150" cy="38" r="22" fill="#ffffff" stroke="#7c5cd6" stroke-width="4"/>
+          <path d="M140 38l8 8 14-16" fill="none" stroke="#5cc79a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </section>
+
+      <p id="cheer"></p>
+
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-label">Overall progress</div>
+          <div class="stat-value" id="stat-progress"></div>
+          <div class="stat-sub" id="stat-progress-chip"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value" id="stat-overdue"></div>
+          <div class="stat-sub" id="stat-overdue-sub"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Planned for today</div>
+          <div class="stat-value" id="stat-today"></div>
+          <div class="stat-sub" id="stat-today-sub"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Next deadline</div>
+          <div class="stat-value stat-small" id="stat-next"></div>
+          <div class="stat-sub" id="stat-next-sub"></div>
+        </div>
+      </section>
+
+      <section class="card" id="class-card"></section>
+      <section class="card" id="hub-student" style="display: none;"></section>
+
+      <div class="columns">
+        <div>
+          <section class="card">
+            <h2>My Subjects</h2>
+            <div class="row">
+              <input type="text" id="subject-name" placeholder="Type a subject, e.g. Pharmacology">
+              <select id="subject-difficulty">
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+              <button id="add-subject">Add subject</button>
+            </div>
+            <ul id="subject-list"></ul>
+          </section>
+
+          <section class="card">
+            <h2>My Assignments</h2>
+            <div class="row">
+              <input type="text" id="task-title" placeholder="Assignment title, e.g. Lab report">
+              <select id="task-subject"></select>
+              <input type="date" id="task-due">
+              <button id="add-task">Add assignment</button>
+              <button id="cancel-edit" class="ghost" style="display: none;">Cancel</button>
+            </div>
+            <ul id="task-list"></ul>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <h2>My Progress</h2>
+            <p id="overall-progress"></p>
+            <p id="weakest-note"></p>
+            <div id="progress-list"></div>
+          </section>
+
+          <section class="card">
+            <h2>My Weekly Plan</h2>
+            <label class="hours-label">
+              Hours I can study each day:
+              <input type="number" id="hours-per-day" min="1" max="12" value="3">
+            </label>
+            <p id="plan-note" class="small-note"></p>
+            <div id="plan-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script type="module" src="teacher.js"></script>
+    <script type="module" src="hub.js"></script>
+  </body>
+</html>
