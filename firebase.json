@@ -1,7 +1,7 @@
 {
   "hosting": {
     "site": "smart-study-planner-76959",
-    "public": ".",
+    "public": "public",
     "ignore": [
       "firebase.json",
       "**/.*",
