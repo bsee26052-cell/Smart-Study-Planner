@@ -59,3 +59,10 @@ export function saveUserData(uid, data) {
 
 // ----- Database tools the teacher and class features use -----
 export { db, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot };
+// Gives our app the signed-in user's token, which the server checks on every request
+export async function getToken() {
+  if (!auth.currentUser) {
+    return null;
+  }
+  return auth.currentUser.getIdToken();
+}

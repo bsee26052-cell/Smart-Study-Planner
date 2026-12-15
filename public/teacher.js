@@ -1,7 +1,6 @@
 import {
   logout, watchLogin, db, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot
 } from "./firebase.js";
-import { subjects, tasks, calculateProgress, getStatus } from "./app.js";
 
 // ---------- 1. Find things on the page ----------
 const appScreen = document.getElementById("app-screen");
@@ -277,60 +276,6 @@ async function leaveClass() {
   showClassCard();
 }
 
-// ---------- 6. STUDENT: share a progress summary with the teacher ----------
-function buildSummary() {
-  const overall = calculateProgress(tasks);
-  const status = getStatus(overall.percent, overall.overdue);
-
-  let weakest = null;
-  const perSubject = [];
-
-  subjects.forEach(function (subject) {
-    const list = tasks.filter(function (task) {
-      return task.subject === subject.name;
-    });
-    const result = calculateProgress(list);
-    const subjectStatus = getStatus(result.percent, result.overdue);
-    perSubject.push({ name: subject.name, percent: result.percent, cls: subjectStatus.cls });
-    if (result.counted > 0) {
-      if (weakest === null || result.percent < weakest.percent) {
-        weakest = { name: subject.name, percent: result.percent };
-      }
-    }
-  });
-
-  return {
-    name: me.displayName || me.email,
-    percent: overall.percent,
-    overdue: overall.overdue,
-    status: status.label,
-    statusCls: status.cls,
-    weakest: weakest ? weakest.name : "",
-    weakestPercent: weakest ? weakest.percent : null,
-    subjects: perSubject
-  };
-}
-
-// app.js announces "planner-updated" whenever the screen is redrawn
-document.addEventListener("planner-updated", function () {
-  if (me === null || profile === null) {
-    return;
-  }
-  if (profile.role !== "student" || !profile.classCode) {
-    return;
-  }
-  const summary = buildSummary();
-  const key = JSON.stringify(summary);
-  if (key === lastSummaryKey) {
-    return; // nothing changed, so do not write again
-  }
-  lastSummaryKey = key;
-  summary.updated = Date.now();
-  setDoc(doc(db, "classes", profile.classCode, "members", me.uid), summary)
-    .catch(function () {
-      lastSummaryKey = "";
-    });
-});
 
 // ---------- 7. TEACHER: create a class or show the dashboard ----------
 function makeCode() {

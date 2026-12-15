@@ -829,3 +829,11 @@ details summary {
 #hub-teacher .card {
   margin: 18px 0;
 }
+/* Teacher side: project cards keep their padding, and the group-size box fits its label */
+.card.project {
+  padding: 22px;
+}
+
+#hub-teacher input[type="number"] {
+  width: 160px !important;
+}
