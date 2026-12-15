@@ -198,6 +198,13 @@ app.use(function (error, req, res, next) {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, function () {
-  console.log("Server running on http://localhost:" + PORT);
-});
+
+// Start our own server only when run with "npm start".
+// On Vercel the app is exported instead, and Vercel runs it.
+if (require.main === module) {
+  app.listen(PORT, function () {
+    console.log("Server running on http://localhost:" + PORT);
+  });
+}
+
+module.exports = app;
